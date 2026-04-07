@@ -1,0 +1,187 @@
+# ============================================================
+# PYTHON
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.pyo
+*.so
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+sdist/
+wheels/
+pip-wheel-metadata/
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+mf_env/
+.Python
+
+# Type checking / testing
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytest_cache/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.coveralls.json
+nosetests.xml
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# ============================================================
+# NODE / JS / TS
+# ============================================================
+node_modules/
+.pnp
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Build outputs
+dist/
+build/
+.next/
+.nuxt/
+out/
+.output/
+.vercel/
+.netlify/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+.turbo/
+
+# Expo / React Native
+.expo/
+expo-env.d.ts
+web-build/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.kotlin/
+
+# Generated native folders (Expo managed workflow)
+/mobile/ios/
+/mobile/android/
+
+# ============================================================
+# ENVIRONMENT & SECRETS  ← never commit these
+# ============================================================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+.env.staging
+*.pem
+*.key
+secrets/
+credentials/
+
+# ============================================================
+# DATABASES & DATA FILES
+# ============================================================
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# Large MF dataset CSVs — too big for git, regenerate via pipeline
+services/mf-service/data/*.csv
+services/mf-service/data/*.xlsx
+services/mf-service/mf_complete_dataset.csv
+services/mf-service/mf_merged_raw.csv
+services/mf-service/mf_ready_for_ml.csv
+services/mf-service/checkpoint_progress.json
+
+# ============================================================
+# LOGS
+# ============================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ============================================================
+# OS
+# ============================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ============================================================
+# IDE & EDITORS
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+.history/
+
+# ============================================================
+# DOCKER
+# ============================================================
+.docker/
+docker-compose.override.yml
+
+# ============================================================
+# TESTING & COVERAGE
+# ============================================================
+coverage/
+*.lcov
+.nyc_output/
+test-results/
+playwright-report/
+.scannerwork/
+
+# ============================================================
+# MISC BUILD ARTIFACTS
+# ============================================================
+*.tgz
+*.tar.gz
+*.zip
+*.map
+.cache/
+tmp/
+temp/

@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #0A0F1E;
+  color: #F9FAFB;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  position: relative;
+  background: #0A0F1E;
+  border-radius: 40px;
+  box-shadow: 0 0 80px rgba(99, 51, 255, 0.3);
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.mono {
+  font-family: 'DM Mono', monospace;
+}

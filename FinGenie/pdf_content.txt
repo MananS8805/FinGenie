@@ -1,0 +1,316 @@
+FinGenie 
+AI-Powered Personal Finance Platform 
+Project Handover Document — Day 17 Complete 
+Sprint Week 3 of 7 | Version 2.0 
+ 
+1. Project Overview 
+FinGenie is an all-in-one Indian fintech platform that combines intelligent expense tracking, quantitative 
+portfolio management, live market data, AI-driven investment recommendations, tax planning, credit card 
+optimisation, and insurance gap analysis — delivered through a React Native mobile app and WhatsApp 
+integration. 
+ 
+FinGenie's vision is to be the financial co-pilot every Indian needs: one app that tracks your spending, 
+grows your wealth, minimises your tax, and tells you exactly which credit card to swipe. 
+ 
+Repository & Tech Stack 
+Repo: C:\Users\manan\Desktop\project\FinGeni\ 
+ 
+Layer Technology Details 
+Mobile React Native + Expo SDK 55 Web via npx expo start --clear then press w 
+Backend Python FastAPI + Node.js Microservices architecture 
+Database PostgreSQL 16 Docker container 
+Cache Redis Docker container 
+Queue Kafka Docker container 
+Auth JWT (15min access + 7d refresh) Gateway service 
+Real-time Socket.IO Notification service 
+WhatsApp Twilio Webhooks ngrok for local dev 
+ 
+2. Services Architecture 
+ 
+Service Port Language Status Purpose 
+Gateway 3000 Node.js/TS 膆 Complete JWT auth, request routing 
+Expense Service 8002 Python FastAPI 膆 Complete Transactions, budgets, 
+categorisation 
+MF Service 8001 Python FastAPI 膆 Complete Mutual fund recommendations 
+OCR Service 8003 Python FastAPI 膆 Complete Receipt scanning via Tesseract 
+Notification Service 3001 Node.js/TS 膆 Complete Socket.IO real-time alerts 
+WhatsApp Service 8004 Python FastAPI 膆 Complete Twilio webhook, NLP parsing 
+Portfolio Service 8005 Python FastAPI 꼡꼢꼣꼤꼥 Day 22 XIRR, MPT, goals, risk profiling 
+Market Service 8007 Python FastAPI 꼡꼢꼣꼤꼥 Day 23 Live NSE/BSE prices via yfinance 
+Statement Parser 8006 Python FastAPI 꼡꼢꼣꼤꼥 Day 32 UPI/CC PDF import 
+Recommendations 8008 Python FastAPI 꼡꼢꼣꼤꼥 Day 37 Credit card + insurance engine 
+ 
+Starting All Services 
+Double-click start.bat in the root directory. Docker Desktop must be running first. 
+ 
+Manual start order: 
+• docker-compose up -d (from FinGeni root) 
+• Gateway: cd services\gateway && npx ts-node src/index.ts 
+• Expense: cd services\expense-service && venv\Scripts\activate && uvicorn app.main:app --
+reload --port 8002 
+• MF: cd services\mf-service && venv\Scripts\activate && uvicorn app.main:app --reload --port 
+8001 
+• OCR: cd services\ocr-service && venv\Scripts\activate && uvicorn app.main:app --port 8003 
+• Notifications: cd services\notification-service && npx ts-node src/index.ts 
+• WhatsApp: cd services\whatsapp-service && venv\Scripts\activate && uvicorn app.main:app --
+port 8004 
+• Mobile: cd mobile && npx expo start --clear then press w 
+• ngrok: ngrok.exe http 8004 (new URL every restart — update Twilio webhook) 
+ 
+Docker Containers 
+Container Port Credentials 
+fingeni-postgres-1 5432 db: fingenie | user: fingenie | pass: fingenie123 
+fingeni-redis-1 6379 No auth 
+fingeni-kafka-1 9092 No auth 
+ 
+Note: Container prefix is fingeni- (NOT fingenie-) 
+ 
+3. Database 
+Table Purpose Key Data 
+users User accounts Test: user_001 / test@fingenie.com 
+user_profiles Risk tolerance, income, age Linked to users 
+transactions All expenses source: manual | ocr | whatsapp 
+budgets Monthly category limits Progress tracked vs transactions 
+mf_schemes 8,306 mutual fund schemes Loaded from CSV 
+mf_holdings User MF holdings For portfolio tracking 
+stock_holdings 꼡꼢꼣꼤꼥 User stock positions symbol, qty, avg_buy_price, buy_date 
+portfolio_goals 꼡꼢꼣꼤꼥 Financial goals target, deadline, monthly SIP 
+tax_declarations 꼡꼢꼣꼤꼥 80C, HRA, NPS etc Per financial year 
+risk_profiles 꼡꼢꼣꼤꼥 Psychometric scores 3-axis risk scoring 
+capital_gains 꼡꼢꼣꼤꼥 MF buy/sell dates LTCG/STCG calculation 
+ 
+4. Mobile App Structure 
+Screen Status Description 
+HomeScreen.tsx 膆 Complete Hero, chart, transactions, notifications, market widget (Day 
+25) 
+ExpensesScreen.tsx 膆 Complete List + add modal, real-time WhatsApp updates 
+BudgetsScreen.tsx 膆 Complete Progress bars + add modal 
+InvestScreen.tsx 膆 Complete MF recommendations 
+ProfileScreen.tsx 膆 Complete Static profile 
+LoginScreen.tsx 膆 Complete Connected to gateway 
+RegisterScreen.tsx 膆 Complete Connected to gateway 
+MarketScreen.tsx 꼡꼢꼣꼤꼥 Day 24 Live stock prices + search bar 
+StockDetailScreen.tsx 꼡꼢꼣꼤꼥 Day 24 Full chart, 52w H/L, P/E, news 
+PortfolioScreen.tsx 꼡꼢꼣꼤꼥 Day 27 XIRR, Sharpe, allocation donut chart 
+GoalsScreen.tsx 꼡꼢꼣꼤꼥 Day 25 Goal cards with progress + shortfall 
+TaxScreen.tsx 꼡꼢꼣꼤꼥 Day 27 80C tracker, regime comparison 
+RiskProfileScreen.tsx 꼡꼢꼣꼤꼥 Day 26 Questionnaire → score → allocation 
+AdvisorScreen.tsx 꼡꼢꼣꼤꼥 Day 40 Credit card + insurance recommendations 
+StatementsScreen.tsx 꼡꼢꼣꼤꼥 Day 32 PDF upload → parse → confirm import 
+HealthScoreScreen.tsx 꼡꼢꼣꼤꼥 Day 35 Financial health score + tips 
+ 
+5. WhatsApp Integration 
+Setup (Required Every Restart) 
+• Start whatsapp-service on port 8004 
+• Run: ngrok.exe http 8004 
+• Copy new https URL from ngrok output 
+• Go to Twilio Console → Messaging → Try it out → Send a WhatsApp message 
+• Update webhook URL to: https://YOUR-URL.ngrok-free.app/webhook/whatsapp 
+• Save configuration 
+ 
+Free ngrok plan generates a new URL every restart — update Twilio each time. 
+ 
+Supported Message Formats 
+Message Format Result 
+spent 250 at Zomato ₹250 logged under Food 
+paid 300 to Zomato for food ₹300 logged under Food (requires 'to' in parser) 
+spend 200 @ Ajio for shopping ₹200 logged under Shopping 
+paid 5000 for insurance ₹5000 logged under Finance 
+paid 150 at Metro for transport ₹150 logged under Transport 
+ 
+Parser Logic 
+• Amount: regex matches numbers with optional ₹/rs/inr prefix 
+• Merchant: extracted after keywords: at | from | @ | to 
+• Description: extracted after keywords: on | for 
+• Category: delegated to ML categoriser (TF-IDF + Naive Bayes) in expense service 
+ 
+6. Key Technical Notes 
+Issue Solution 
+LoginScreen Metro bundler Must use explicit export: const X = ... then export default X at bottom 
+SafeAreaProvider App.tsx MUST wrap everything in SafeAreaProvider 
+NavigationContainer Single instance in App.tsx only — never nested 
+CORS All services need CORS middleware for web browser access 
+Docker container names fingeni- prefix not fingenie- 
+pip install on Windows Always use --only-binary=:all: flag 
+npm install mobile Always use --legacy-peer-deps flag 
+Phone number lookup Use {phone:path} in FastAPI route + quote(phone, safe='') in httpx call 
+WhatsApp expense status Check for status_code in (200, 201) — not just 201 
+Gateway users Still in-memory — move to PostgreSQL on Day 39 
+user_001 hardcoded Replace with JWT token after Day 18 
+yfinance data delay 15-minute delay on free tier — fine for portfolio tracking 
+ 
+7. Full Sprint Plan (7 Weeks) 
+ 
+✅ Week 1–2 (Days 1–16) — COMPLETE 
+Monorepo setup, all microservices, PostgreSQL schema, MF service, expense CRUD, auto-
+categorisation, OCR service, notification service, React Native app (all screens), spending chart, real-time 
+notifications, auth flow. 
+ 
+✅ Week 2 (Day 17) — COMPLETE 
+Day Feature Status 
+17 WhatsApp service (Twilio webhook), NLP parser, real-time UI auto-refresh, 
+categoriser expansion 膆 Done 
+ 
+🔄 Week 3 (Days 18–21) — Auth, OCR & Polish 
+Day Feature 
+18 Connect JWT token to all API calls — replace hardcoded user_001 everywhere (api.ts, all screens) 
+19 Phone OTP login via Twilio Verify — replace email/password as requested 
+20 OCR confirmation screen in mobile — upload receipt → preview → confirm → save 
+21 Push notifications (Expo Push) + WhatsApp budget alerts at 80% spend 
+ 
+📊 Week 4 (Days 22–28) — Portfolio & Live Market 
+Day Feature 
+22 portfolio-service (port 8005) + XIRR calculator for actual SIP returns 
+23 market-service (port 8007) — live NSE/BSE prices via yfinance, stock search endpoint 
+24 MarketScreen — search bar, live price cards, day change %, StockDetailScreen 
+25 Home Screen market widget — Nifty/Sensex ticker, top 3 movers, GoalsScreen 
+26 Risk profiling engine — 10-question psychometric quiz, 3-axis scoring, asset allocation output 
+27 Sharpe Ratio, Beta vs Nifty, Alpha, Std Dev, Max Drawdown — PortfolioScreen 
+28 Markowitz MPT optimizer — efficient frontier, rebalancing suggestions, allocation donut chart 
+ 
+🧾 Week 5 (Days 29–33) — Tax Intelligence 
+Day Feature 
+29 80C optimizer — auto-detect investments from transactions, show ₹1.5L limit usage, tax saved at slab 
+rate 
+30 Old regime vs New regime comparator — CTC input → full breakdown → recommendation 
+31 LTCG/STCG capital gains calculator — holding period detection, tax liability before redemption 
+32 Tax loss harvesting suggester — identify unrealized losses, optimal sell timing, net tax impact 
+33 NPS 80CCD(1B) + HRA/LTA/80D optimizer — complete deduction suite, month-by-month projection 
+ 
+🚀 Week 6 (Days 34–41) — Advanced Features 
+Day Feature 
+34 UPI statement auto-import — upload PhonePe/GPay/Paytm PDF, bulk parse + categorise transactions 
+35 Credit card bill analyser — upload CC PDF, parse all transactions, categorise, show insights 
+36 Rebalancing alerts + Monthly WhatsApp finance report (auto-sent 1st of month) 
+37 Financial Health Score (0-100) — savings rate, budget adherence, investment consistency 
+38 Anomaly detection — flag unusual spending, peer benchmarking (anonymous aggregated data) 
+39 recommendations-service (port 8008) + credit card DB (40+ Indian cards) 
+40 Credit card recommender — spending analysis, annual rewards calculator, eligibility filter 
+41 Insurance gap analyser — term (10-15x income rule), health, vehicle detection + recommendations 
+ 
+🌐 Week 7 (Days 42–48) — Production & Marketing 
+Day Feature 
+42 AdvisorScreen in mobile — unified credit card + insurance recommendations view 
+43 WhatsApp advisor — type 'advisor' to get personalised card + insurance recommendations 
+44 Marketing website (Next.js) — landing page, features, pricing, waitlist 
+45 Move gateway users from in-memory to PostgreSQL 
+46 Production deployment — Docker + cloud (Railway/Render/AWS) 
+47 Performance optimization — MF service CSV → PostgreSQL, Redis caching, query optimization 
+48 Final QA, bug fixes, demo video, App Store prep 
+ 
+8. End State — Complete Feature Set 
+ 
+Core Platform 
+• Full expense tracking — manual, OCR receipt scan, WhatsApp natural language 
+• Smart budgets with real-time alerts and WhatsApp notifications at 80% threshold 
+• Auto-categorisation using TF-IDF + Naive Bayes ML model 
+• UPI and credit card PDF statement bulk import 
+ 
+Portfolio & Quantitative Finance 
+• XIRR calculator — actual returns on irregular SIP investments 
+• Sharpe Ratio, Beta vs Nifty 50, Alpha, Standard Deviation, Max Drawdown 
+• Markowitz Modern Portfolio Theory optimizer with efficient frontier visualization 
+• Goal-based investment planner with inflation adjustment (car, education, retirement) 
+• Psychometric risk profiling — 3-axis scoring → optimal asset allocation 
+• Rebalancing alerts when portfolio drifts >5% from target 
+ 
+Live Market Data 
+• Real-time NSE/BSE stock prices via yfinance (15-min delay, free tier) 
+• Stock search by name or symbol 
+• Home screen widget — Nifty/Sensex + top 3 movers of the day 
+• Stock detail screen — 52-week H/L, P/E ratio, market cap, news 
+• Stock holdings tracking — P&L, day change, sector allocation 
+ 
+Tax Intelligence Suite 
+• 80C optimizer — auto-detect eligible investments, show remaining limit, exact tax saved 
+• Old regime vs New regime comparator with personalized recommendation 
+• LTCG/STCG capital gains calculator — tax liability before you redeem 
+• Tax loss harvesting suggester — optimal sell timing to minimize tax 
+• NPS 80CCD(1B) tracker — additional ₹50,000 deduction most people miss 
+• HRA, LTA, 80D optimizer — complete deduction suite 
+• Month-by-month tax projection — no surprise tax bills in March 
+ 
+AI Financial Advisor 
+• Credit card recommender — ranks 40+ Indian cards by estimated annual cashback for user's 
+exact spend profile 
+• Insurance gap analyser — term (10-15x income rule), health, vehicle coverage detection 
+• Financial Health Score (0-100) — gamified metric combining savings, budgets, investment 
+consistency 
+• Anomaly detection — flags unusual spending vs user's own history 
+• Monthly WhatsApp finance report — auto-delivered summary on 1st of month 
+ 
+Infrastructure 
+• JWT auth with 15-min access tokens + 7-day refresh tokens 
+• Phone OTP login via Twilio Verify 
+• Real-time Socket.IO notifications 
+• WhatsApp integration via Twilio webhooks 
+• 9 microservices, production deployed on cloud 
+ 
+9. Known Technical Debt 
+Item Priority Target Day 
+Gateway users stored in-memory High Day 45 
+MF service reads from CSV not 
+PostgreSQL 
+Medium Day 47 
+user_001 hardcoded everywhere High Day 18 
+OCR amount/merchant extraction 
+accuracy 
+Medium Ongoing 
+Auto-categorisation has no online 
+learning 
+Low Post-launch 
+yfinance 15-min data delay Low Upgrade to 
+paid API post-
+launch 
+ngrok free tier — URL changes on 
+restart 
+Medium Day 46 
+(production 
+deployment) 
+ 
+10. Monetization Strategy 
+ 
+FinGenie's personalised recommendation engine creates a natural monetization path: 
+ 
+Revenue Stream Mechanism Potential 
+Credit card affiliate ₹500–2,000 per approved card 
+application 
+High — recurring 
+Insurance lead generation ₹200–500 per qualified lead to insurers High — volume 
+Premium subscription Advanced quant metrics, unlimited 
+history 
+Medium 
+Wealth management leads Refer HNI users to SEBI-registered 
+advisors 
+High — ticket size 
+B2B white-label License the engine to banks/NBFCs Very High 
+ 
+Competitive moat: FinGenie combines actual transaction data + AI personalisation. BankBazaar and 
+PolicyBazaar recommend products without knowing what you actually spend. FinGenie does. 
+ 
+11. Upcoming Database Tables 
+Table Purpose Key Columns 
+stock_holdings User stock positions user_id, symbol, quantity, avg_buy_price, buy_date 
+watchlist Saved stocks to track user_id, symbol, added_at 
+portfolio_goals Financial goals user_id, goal_name, target_amount, deadline, 
+monthly_sip 
+tax_declarations Tax deduction tracking user_id, financial_year, 80c_used, hra, nps, 80d 
+risk_profiles Psychometric risk scores user_id, risk_score, capacity, tolerance, 
+requirement 
+capital_gains MF redemption tracking user_id, scheme_code, buy_date, sell_date, 
+gain_type 
+rebalancing_history Portfolio rebalancing log user_id, suggested_at, acted_on, changes 
+insurance_holdings Detected insurance policies user_id, type, premium, detected_from_transaction 
+credit_cards User credit cards user_id, card_name, bank, annual_fee, 
+reward_rate 
+ 
+12. Immediate Next Steps (Day 18) 
+Day 18: Connect JWT token to all API calls 
+ 
+• Read user_id from JWT token stored in AsyncStorage after login 
+• Update mobile/src/services/api.ts — replace hardcoded USER_ID = 'user_001' 
+• Update HomeScreen.tsx, ExpensesScreen.tsx, BudgetsScreen.tsx, useNotifications.ts 
+• Decode JWT on frontend to extract userId from token payload 
+• Test all screens with a newly registered user (not user_001) 
+ 
+FinGenie — Building India's Most Intelligent Financial Co-pilot 
